@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .calculator {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 24rem;
+        }
+
+        .display {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            text-align: right;
+            margin-bottom: 1.5rem;
+            font-size: 2.5rem;
+            font-weight: 500;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .btn {
+            background-color: #e5e7eb;
+            color: #4b5563;
+            font-size: 1.5rem;
+            padding: 1rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            background-color: #d1d5db;
+        }
+
+        .btn-operator {
+            background-color: #2563eb;
+            color: #fff;
+        }
+
+        .btn-operator:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-equal {
+            background-color: #10b981;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .btn-equal:hover {
+            background-color: #059669;
+        }
+
+        .btn-clear {
+            background-color: #ef4444;
+            color: #fff;
+        }
+
+        .btn-clear:hover {
+            background-color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+        <div class="btn btn-clear" onclick="clearDisplay()">C</div>
+        <div class="btn btn-operator" onclick="appendOperator('/')">/</div>
+        <div class="btn btn-operator" onclick="appendOperator('*')">*</div>
+        <div class="btn" onclick="appendDigit('7')">7</div>
+        <div class="btn" onclick="appendDigit('8')">8</div>
+        <div class="btn" onclick="appendDigit('9')">9</div>
+        <div class="btn btn-operator" onclick="appendOperator('-')">-</div>
+        <div class="btn" onclick="appendDigit('4')">4</div>
+        <div class="btn" onclick="appendDigit('5')">5</div>
+        <div class="btn" onclick="appendDigit('6')">6</div>
+        <div class="btn btn-operator" onclick="appendOperator('+')">+</div>
+        <div class="btn" onclick="appendDigit('1')">1</div>
+        <div class="btn" onclick="appendDigit('2')">2</div>
+        <div class="btn" onclick="appendDigit('3')">3</div>
+        <div class="btn btn-equal" onclick="calculateResult()">=</div>
+        <div class="btn" onclick="appendDigit('0')">0</div>
+        <div class="btn" onclick="appendDecimal()">.</div>
+        <div class="btn" onclick="deleteLast()">&#x232B;</div>
+    </div>
+</div>
+
+<script>
+    let display = document.getElementById('display');
+    let currentInput = '';
+    let operator = null;
+    let firstOperand = null;
+
+    function clearDisplay() {
+        currentInput = '';
+        operator = null;
+        firstOperand = null;
+        updateDisplay('0');
+    }
+
+    function updateDisplay(value) {
+        display.textContent = value;
+    }
+
+    function appendDigit(digit) {
+        if (currentInput === '0' && digit === '0') return;
+        if (currentInput === '0' && digit !== '0') {
+            currentInput = digit;
+        } else {
+            currentInput += digit;
+        }
+        updateDisplay(currentInput);
+    }
+
+    function appendDecimal() {
+        if (!currentInput.includes('.')) {
+            currentInput += '.';
+            updateDisplay(currentInput);
+        }
+    }
+
+    function appendOperator(op) {
+        if (currentInput === '' && firstOperand === null) return;
+        if (firstOperand === null) {
+            firstOperand = parseFloat(currentInput);
+            currentInput = '';
+            operator = op;
+        } else if (currentInput !== '') {
+            calculateResult();
+            operator = op;
+        } else {
+            operator = op;
+        }
+    }
+
+    function deleteLast() {
+        if (currentInput.length > 0) {
+            currentInput = currentInput.slice(0, -1);
+            if (currentInput === '') {
+                updateDisplay('0');
+            } else {
+                updateDisplay(currentInput);
+            }
+        }
+    }
+
+    function calculateResult() {
+        if (firstOperand === null || operator === null || currentInput === '') return;
+
+        let secondOperand = parseFloat(currentInput);
+        let result;
+        switch (operator) {
+            case '+':
+                result = firstOperand + secondOperand;
+                break;
+            case '-':
+                result = firstOperand - secondOperand;
+                break;
+            case '*':
+                result = firstOperand * secondOperand;
+                break;
+            case '/':
+                if (secondOperand === 0) {
+                    result = "Error";
+                    setTimeout(() => clearDisplay(), 2000); // Clear after 2 seconds
+                } else {
+                    result = firstOperand / secondOperand;
+                }
+                break;
+            default:
+                return;
+        }
+
+        currentInput = result.toString();
+        firstOperand = null;
+        operator = null;
+        updateDisplay(currentInput);
+    }
+</script>
+
+</body>
+</html>
